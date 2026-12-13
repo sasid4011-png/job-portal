@@ -2,8 +2,8 @@
 
 A Java / Spring Boot REST API where employers post jobs and candidates apply to them, with a small web page for demonstration.
 
-**Live site:** _add your Render URL here after deploying_
-**Demo video:** [download the walkthrough](https://github.com/sasid4011-png/job-portal/releases/download/demo-video/demo.mp4) (92 seconds, captioned)
+**Live site:** https://job-portal-dz53.onrender.com (free hosting: the first visit after a quiet spell takes about a minute)
+**Demo video:** [download the walkthrough](https://github.com/sasid4011-png/job-portal/releases/download/demo-video/demo.mp4) (captioned, recorded on the live site)
 
 ## Features
 - Registration and login with BCrypt password hashing and JWT (8 hour expiry)

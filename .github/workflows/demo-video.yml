@@ -1,22 +1,19 @@
 name: demo-video
 on:
   push:
-    paths: ['demo/**', 'src/main/resources/static/**', '.github/workflows/demo-video.yml']
+    paths: ['demo/**', '.github/workflows/demo-video.yml']
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
   record:
     runs-on: ubuntu-latest
+    env:
+      BASE_URL: https://job-portal-dz53.onrender.com
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '21', cache: maven }
-      - name: Start the application
-        run: |
-          mvn -B -q clean package -DskipTests
-          java -jar target/job-portal.jar > app.log 2>&1 &
-          timeout 90 sh -c 'until curl -sf http://localhost:8080/api/health; do sleep 2; done' || { cat app.log; exit 1; }
+      - name: Wake the live site
+        run: timeout 300 sh -c 'until curl -sf --max-time 60 "$BASE_URL/api/health"; do sleep 5; done'
       - name: Record the walkthrough
         run: |
           npm install --no-save playwright@1.63.0
@@ -28,7 +25,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release view demo-video >/dev/null 2>&1 || gh release create demo-video --title "Demo video" --notes "Automated walkthrough of the application, recorded on GitHub Actions."
+          gh release view demo-video >/dev/null 2>&1 || gh release create demo-video --title "Demo video" --notes "Automated walkthrough of the application, recorded against the live site."
           gh release upload demo-video demo.mp4 --clobber
-      - if: failure()
-        run: cat app.log
