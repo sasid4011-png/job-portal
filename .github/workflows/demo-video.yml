@@ -1,7 +1,7 @@
 name: demo-video
 on:
   push:
-    paths: ['demo/**', '.github/workflows/demo-video.yml']
+    paths: ['demo/**', 'src/main/resources/static/**', '.github/workflows/demo-video.yml']
   workflow_dispatch:
 permissions:
   contents: write
