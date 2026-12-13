@@ -12,8 +12,8 @@ jobs:
       BASE_URL: https://job-portal-dz53.onrender.com
     steps:
       - uses: actions/checkout@v4
-      - name: Wake the live site
-        run: timeout 300 sh -c 'until curl -sf --max-time 60 "$BASE_URL/api/health"; do sleep 5; done'
+      - name: Wait for the new design to be live
+        run: timeout 900 sh -c 'until curl -sf --max-time 60 "$BASE_URL/style.css" | grep -q "design v2"; do sleep 10; done'
       - name: Record the walkthrough
         run: |
           npm install --no-save playwright@1.63.0

@@ -50,28 +50,62 @@ async function refresh() {
   $('mine').hidden = !candidate;
   $('listTitle').textContent = employer ? 'My job posts' : 'Open jobs';
 
+  $('signinLink').hidden = !!session;
+  $('headline').textContent = employer ? 'Find the right person for your team.' : 'Find your next job, or your next hire.';
+  $('subline').textContent = employer
+    ? 'Post openings, review applicants and update their status.'
+    : 'Browse openings, apply in a minute and follow every application.';
+
   const filters = new URLSearchParams(new FormData($('search')));
-  const jobs = employer ? await api('/jobs/mine') : (await api('/jobs?size=50&' + filters)).items;
-  $('jobs').replaceChildren(...(jobs.length ? jobs.map(jobCard) : [el('p', 'No jobs found.')]));
+  let jobs;
+  let total;
+  if (employer) {
+    jobs = await api('/jobs/mine');
+    total = jobs.length;
+  } else {
+    const page = await api('/jobs?size=50&' + filters);
+    jobs = page.items;
+    total = page.totalItems ?? jobs.length;
+  }
+  $('count').textContent = total + (total === 1 ? ' job' : ' jobs');
+  const none = employer ? 'You have not posted a job yet. Use the form to publish one.' : 'No jobs match. Try another title or city.';
+  $('jobs').replaceChildren(...(jobs.length ? jobs.map(jobCard) : [el('p', none, 'empty')]));
 
   if (candidate) {
     const apps = await api('/applications/mine');
     $('apps').replaceChildren(...(apps.length
-      ? apps.map((a) => el('p', a.jobTitle + ' at ' + a.company + ': ' + a.status))
-      : [el('p', 'You have not applied yet.')]));
+      ? apps.map(applicationRow)
+      : [el('p', 'No applications yet. Pick a job and apply.', 'empty')]));
   }
 }
 
+function statusPill(status) {
+  return el('span', status, 'status ' + status);
+}
+
+function applicationRow(a) {
+  const row = el('div', '', 'application');
+  const what = el('div');
+  what.append(el('strong', a.jobTitle), el('small', a.company));
+  row.append(what, statusPill(a.status));
+  return row;
+}
+
 function jobCard(job) {
-  const card = el('article');
-  const salary = job.salary == null ? '' : ' · ₹' + job.salary.toLocaleString('en-IN');
-  card.append(el('h3', job.title),
-    el('div', job.company + ' · ' + job.location + salary + ' · ' + job.status, 'meta'),
-    el('p', job.description));
+  const card = el('article', '', 'job');
+  const logo = el('div', job.company.charAt(0).toUpperCase(), 'logo');
+  logo.setAttribute('aria-hidden', 'true');
+  const body = el('div');
+  const tags = el('div', '', 'tags');
+  tags.append(el('span', job.location, 'tag'));
+  if (job.salary != null) tags.append(el('span', '₹' + job.salary.toLocaleString('en-IN') + ' a year', 'tag salary'));
+  tags.append(statusPill(job.status));
+  body.append(el('h3', job.title), el('div', job.company, 'company'), tags, el('p', job.description, 'description'));
+  card.append(logo, body);
 
   if (session?.role === 'CANDIDATE') {
-    const form = el('form');
-    const cover = el('input'); cover.placeholder = 'Short cover letter'; cover.required = true;
+    const form = el('form', '', 'apply');
+    const cover = el('input'); cover.placeholder = 'Short cover letter'; cover.required = true; cover.maxLength = 2000;
     const resume = el('input'); resume.type = 'url'; resume.placeholder = 'Resume link (https://…)'; resume.required = true;
     form.append(cover, resume, el('button', 'Apply'));
     form.onsubmit = (e) => {
@@ -82,7 +116,7 @@ function jobCard(job) {
         $('msg').textContent = 'Application sent.';
       });
     };
-    card.append(form);
+    body.append(form);
   }
 
   if (session?.role === 'EMPLOYER') {
@@ -90,9 +124,9 @@ function jobCard(job) {
     const row = el('div', '', 'row');
     row.append(button('View applicants', () => showApplicants(job.id, list)));
     if (job.status === 'OPEN') {
-      row.append(button('Close job', async () => { await api('/jobs/' + job.id, 'DELETE'); await refresh(); }, 'ghost'));
+      row.append(button('Close job', async () => { await api('/jobs/' + job.id, 'DELETE'); await refresh(); }, 'soft'));
     }
-    card.append(row, list);
+    body.append(row, list);
   }
   return card;
 }
@@ -100,19 +134,21 @@ function jobCard(job) {
 async function showApplicants(jobId, list) {
   const apps = await api('/jobs/' + jobId + '/applications/received');
   list.replaceChildren(...(apps.length ? apps.map((a) => {
-    const item = el('div');
+    const item = el('div', '', 'applicant');
     const link = el('a', 'Resume');
     link.href = a.resumeUrl; link.target = '_blank'; link.rel = 'noopener noreferrer';
     const row = el('div', '', 'row');
-    for (const status of ['SHORTLISTED', 'HIRED', 'REJECTED']) {
-      row.append(button(status.toLowerCase(), async () => {
+    for (const [status, label] of [['SHORTLISTED', 'Shortlist'], ['HIRED', 'Hire'], ['REJECTED', 'Reject']]) {
+      row.append(button(label, async () => {
         await api('/applications/' + a.id + '/status', 'PATCH', { status });
         await showApplicants(jobId, list);
-      }, 'ghost'));
+      }, 'soft'));
     }
-    item.append(el('p', a.candidateName + ' (' + a.candidateEmail + '): ' + a.status), el('p', a.coverLetter), link, row);
+    const who = el('p');
+    who.append(el('strong', a.candidateName), ' ', statusPill(a.status));
+    item.append(who, el('p', a.candidateEmail), el('p', a.coverLetter), link, row);
     return item;
-  }) : [el('p', 'No applicants yet.')]));
+  }) : [el('p', 'No applicants yet.', 'empty')]));
 }
 
 function onSubmit(id, handler) {
@@ -136,4 +172,7 @@ $('logout').onclick = () => {
   for (const id of ['login', 'register', 'search']) $(id).reset();
   setSession(null);
 };
+for (const b of document.querySelectorAll('[data-demo]')) {
+  b.onclick = () => run(async () => setSession(await api('/auth/login', 'POST', { email: b.dataset.demo, password: 'Demo@1234' })));
+}
 run(refresh);

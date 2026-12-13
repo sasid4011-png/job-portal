@@ -4,64 +4,87 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Job Portal</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="/style.css">
 </head>
 <body>
-  <header>
-    <h1>Job Portal</h1>
-    <nav><a href="/swagger-ui.html">API docs</a> <span id="who"></span> <button id="logout" class="ghost" hidden>Log out</button></nav>
+  <header class="hero">
+    <nav class="wrap">
+      <a class="brand" href="/">Job<span>Portal</span></a>
+      <div class="navlinks">
+        <span id="who"></span>
+        <a href="/swagger-ui.html">API docs</a>
+        <a id="signinLink" class="pill-link" href="#auth">Sign in</a>
+        <button id="logout" class="light" hidden>Log out</button>
+      </div>
+    </nav>
+    <div class="wrap hero-text">
+      <h1 id="headline">Find your next job, or your next hire.</h1>
+      <p id="subline">Browse openings, apply in a minute and follow every application.</p>
+      <form id="search" role="search">
+        <input name="q" placeholder="Job title or company" aria-label="Job title or company">
+        <input name="location" placeholder="City or Remote" aria-label="Location">
+        <button class="accent">Search jobs</button>
+      </form>
+    </div>
   </header>
+
   <p id="msg" role="status"></p>
 
-  <main>
-    <section id="auth">
-      <h2>Sign in</h2>
-      <form id="login">
-        <input name="email" type="email" placeholder="Email" required>
-        <input name="password" type="password" placeholder="Password" required>
-        <button>Log in</button>
-      </form>
-      <p class="demo">Demo password <code>Demo@1234</code>:
-        <code>employer@demo.com</code> or <code>candidate@demo.com</code></p>
-      <details>
-        <summary>Create an account</summary>
-        <form id="register">
-          <input name="name" placeholder="Your name" required>
-          <input name="email" type="email" placeholder="Email" required>
-          <input name="password" type="password" minlength="8" placeholder="Password (8+ characters)" required>
-          <select name="role"><option value="CANDIDATE">Candidate</option><option value="EMPLOYER">Employer</option></select>
-          <input name="companyName" placeholder="Company name (employers)">
-          <button>Register</button>
+  <main class="wrap">
+    <section class="listing">
+      <h2><span id="listTitle">Open jobs</span> <span id="count"></span></h2>
+      <div id="jobs"><p class="empty">Loading jobs… the first visit can take a minute.</p></div>
+    </section>
+
+    <aside>
+      <section id="auth" class="panel">
+        <h2>Sign in</h2>
+        <div class="demo">
+          <button type="button" class="soft" data-demo="employer@demo.com">Try as employer</button>
+          <button type="button" class="soft" data-demo="candidate@demo.com">Try as candidate</button>
+        </div>
+        <form id="login">
+          <input name="email" type="email" placeholder="Email" aria-label="Email" required>
+          <input name="password" type="password" placeholder="Password" aria-label="Password" required>
+          <button>Log in</button>
         </form>
-      </details>
-    </section>
+        <details>
+          <summary>Create an account</summary>
+          <form id="register">
+            <input name="name" placeholder="Your name" aria-label="Your name" required>
+            <input name="email" type="email" placeholder="Email" aria-label="Email" required>
+            <input name="password" type="password" minlength="8" placeholder="Password (8+ characters)" aria-label="Password" required>
+            <select name="role" aria-label="Account type"><option value="CANDIDATE">I am looking for a job</option><option value="EMPLOYER">I am hiring</option></select>
+            <input name="companyName" placeholder="Company name (if hiring)" aria-label="Company name">
+            <button>Create account</button>
+          </form>
+        </details>
+      </section>
 
-    <section id="post" hidden>
-      <h2>Post a job</h2>
-      <form id="newJob">
-        <input name="title" placeholder="Job title" required>
-        <input name="location" placeholder="Location" required>
-        <input name="salary" type="number" min="0" placeholder="Yearly salary (INR)">
-        <textarea name="description" placeholder="Description" required></textarea>
-        <button>Publish job</button>
-      </form>
-    </section>
+      <section id="post" class="panel" hidden>
+        <h2>Post a job</h2>
+        <form id="newJob">
+          <input name="title" placeholder="Job title" aria-label="Job title" required>
+          <input name="location" placeholder="Location" aria-label="Location" required>
+          <input name="salary" type="number" min="0" placeholder="Yearly salary (₹)" aria-label="Yearly salary">
+          <textarea name="description" placeholder="What will this person do?" aria-label="Description" required></textarea>
+          <button>Publish job</button>
+        </form>
+      </section>
 
-    <section>
-      <h2 id="listTitle">Open jobs</h2>
-      <form id="search">
-        <input name="q" placeholder="Title or company">
-        <input name="location" placeholder="Location">
-        <button>Search</button>
-      </form>
-      <div id="jobs">Loading…</div>
-    </section>
-
-    <section id="mine" hidden>
-      <h2>My applications</h2>
-      <div id="apps"></div>
-    </section>
+      <section id="mine" class="panel" hidden>
+        <h2>My applications</h2>
+        <div id="apps"></div>
+      </section>
+    </aside>
   </main>
+
+  <footer class="wrap">
+    <p>A Java and Spring Boot capstone project.</p>
+    <a href="https://github.com/sasid4011-png/job-portal">Source code</a>
+  </footer>
   <script src="/app.js"></script>
 </body>
 </html>
