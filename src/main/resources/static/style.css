@@ -1,0 +1,14 @@
+* { box-sizing: border-box; }
+body { margin: 0 auto; max-width: 760px; padding: 0 16px 48px; font: 16px/1.5 system-ui, sans-serif; color: #1c2430; background: #f5f6f8; }
+header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; }
+section, article { background: #fff; border: 1px solid #dde1e7; border-radius: 10px; padding: 16px; margin-bottom: 16px; }
+article h3 { margin: 0; }
+form { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+input, select, textarea { flex: 1 1 180px; padding: 9px; font: inherit; border: 1px solid #c5ccd6; border-radius: 6px; }
+textarea { flex-basis: 100%; min-height: 80px; }
+button { padding: 9px 16px; font: inherit; border: 0; border-radius: 6px; background: #1f5fbf; color: #fff; cursor: pointer; }
+button.ghost { background: #e6e9ee; color: #1c2430; }
+.meta, .demo { color: #5b6675; font-size: 14px; }
+.row { display: flex; flex-wrap: wrap; gap: 8px; }
+#msg { min-height: 24px; font-weight: 600; }
+[hidden] { display: none !important; }

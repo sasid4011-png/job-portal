@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Portal</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header>
+    <h1>Job Portal</h1>
+    <nav><a href="/swagger-ui.html">API docs</a> <span id="who"></span> <button id="logout" class="ghost" hidden>Log out</button></nav>
+  </header>
+  <p id="msg" role="status"></p>
+
+  <main>
+    <section id="auth">
+      <h2>Sign in</h2>
+      <form id="login">
+        <input name="email" type="email" placeholder="Email" required>
+        <input name="password" type="password" placeholder="Password" required>
+        <button>Log in</button>
+      </form>
+      <p class="demo">Demo password <code>Demo@1234</code>:
+        <code>employer@demo.com</code> or <code>candidate@demo.com</code></p>
+      <details>
+        <summary>Create an account</summary>
+        <form id="register">
+          <input name="name" placeholder="Your name" required>
+          <input name="email" type="email" placeholder="Email" required>
+          <input name="password" type="password" minlength="8" placeholder="Password (8+ characters)" required>
+          <select name="role"><option value="CANDIDATE">Candidate</option><option value="EMPLOYER">Employer</option></select>
+          <input name="companyName" placeholder="Company name (employers)">
+          <button>Register</button>
+        </form>
+      </details>
+    </section>
+
+    <section id="post" hidden>
+      <h2>Post a job</h2>
+      <form id="newJob">
+        <input name="title" placeholder="Job title" required>
+        <input name="location" placeholder="Location" required>
+        <input name="salary" type="number" min="0" placeholder="Yearly salary (INR)">
+        <textarea name="description" placeholder="Description" required></textarea>
+        <button>Publish job</button>
+      </form>
+    </section>
+
+    <section>
+      <h2 id="listTitle">Open jobs</h2>
+      <form id="search">
+        <input name="q" placeholder="Title or company">
+        <input name="location" placeholder="Location">
+        <button>Search</button>
+      </form>
+      <div id="jobs">Loading…</div>
+    </section>
+
+    <section id="mine" hidden>
+      <h2>My applications</h2>
+      <div id="apps"></div>
+    </section>
+  </main>
+  <script src="/app.js"></script>
+</body>
+</html>
