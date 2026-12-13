@@ -132,5 +132,8 @@ onSubmit('newJob', async (data, form) => {
   await refresh();
   $('msg').textContent = 'Job published.';
 });
-$('logout').onclick = () => setSession(null);
+$('logout').onclick = () => {
+  for (const id of ['login', 'register', 'search']) $(id).reset();
+  setSession(null);
+};
 run(refresh);
