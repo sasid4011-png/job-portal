@@ -43,6 +43,20 @@ public class ApplicationService {
                 .map(ApplicationResponse::from).toList();
     }
 
+    /** A candidate can take back an application until the employer has acted on it. */
+    @Transactional
+    public void withdraw(Long candidateId, Long applicationId) {
+        JobApplication application = applications.findById(applicationId)
+                .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Application not found"));
+        if (!application.getCandidate().getId().equals(candidateId)) {
+            throw new ApiException(HttpStatus.FORBIDDEN, "This application belongs to another candidate");
+        }
+        if (application.getStatus() != ApplicationStatus.APPLIED) {
+            throw new ApiException(HttpStatus.CONFLICT, "The employer has already acted on this application");
+        }
+        applications.delete(application);
+    }
+
     public List<ApplicationResponse> forJob(Long employerId, Long jobId) {
         jobService.owned(employerId, jobId);
         return applications.findByJobIdOrderByAppliedAtDesc(jobId).stream()
@@ -55,6 +69,9 @@ public class ApplicationService {
                 .orElseThrow(() -> new ApiException(HttpStatus.NOT_FOUND, "Application not found"));
         if (!application.getJob().isOwnedBy(employerId)) {
             throw new ApiException(HttpStatus.FORBIDDEN, "This application belongs to another employer");
+        }
+        if (application.getStatus() == ApplicationStatus.HIRED || application.getStatus() == ApplicationStatus.REJECTED) {
+            throw new ApiException(HttpStatus.CONFLICT, "A final decision was already made on this application");
         }
         application.changeStatus(status);
         return ApplicationResponse.from(application);

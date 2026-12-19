@@ -40,6 +40,8 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.GET, "/api/jobs", "/api/jobs/*").permitAll()
                 .requestMatchers(HttpMethod.POST, "/api/jobs/*/applications").hasRole("CANDIDATE")
                 .requestMatchers("/api/applications/mine").hasRole("CANDIDATE")
+                .requestMatchers(HttpMethod.DELETE, "/api/applications/*").hasRole("CANDIDATE")
+                .requestMatchers("/api/employer/**").hasRole("EMPLOYER")
                 .requestMatchers("/api/jobs/**", "/api/applications/**").hasRole("EMPLOYER")
                 .anyRequest().authenticated())
             .oauth2ResourceServer(o -> o.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)));

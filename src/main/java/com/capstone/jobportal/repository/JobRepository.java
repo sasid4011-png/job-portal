@@ -22,4 +22,6 @@ public interface JobRepository extends JpaRepository<Job, Long> {
                      @Param("location") String location, Pageable pageable);
 
     List<Job> findByCompanyOwnerIdOrderByCreatedAtDesc(Long ownerId);
+
+    long countByCompanyOwnerIdAndStatus(Long ownerId, JobStatus status);
 }

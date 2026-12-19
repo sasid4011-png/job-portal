@@ -11,6 +11,8 @@ A Java / Spring Boot REST API where employers post jobs and candidates apply to 
 - Job posting, editing, closing, search by title/company and location, pagination
 - Apply once per job; employer moves applications to shortlisted, hired or rejected
 - Validation and consistent error responses (RFC 9457 problem details)
+- Employers edit jobs from the page and see a hiring summary; candidates can withdraw an application until the employer acts on it
+- A hired or rejected application is final
 - Swagger UI at `/swagger-ui.html`
 
 ## Tech stack
@@ -46,6 +48,8 @@ These are public by design. Set `APP_SEED=false` for any real use.
 | GET | `/api/applications/mine` | Candidate |
 | GET | `/api/jobs/{jobId}/applications/received` | Owning employer |
 | PATCH | `/api/applications/{id}/status` | Owning employer |
+| DELETE | `/api/applications/{id}` (withdraw, only while `APPLIED`) | Candidate who applied |
+| GET | `/api/employer/stats` | Employer |
 | GET | `/api/health` | Public |
 
 Send the token as `Authorization: Bearer <token>`.

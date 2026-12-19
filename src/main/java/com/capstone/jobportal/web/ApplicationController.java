@@ -30,6 +30,12 @@ public class ApplicationController {
         return applications.mine(Long.valueOf(jwt.getSubject()));
     }
 
+    @DeleteMapping("/applications/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void withdraw(@AuthenticationPrincipal Jwt jwt, @PathVariable("id") Long id) {
+        applications.withdraw(Long.valueOf(jwt.getSubject()), id);
+    }
+
     @GetMapping("/jobs/{jobId}/applications/received")
     public List<ApplicationResponse> received(@AuthenticationPrincipal Jwt jwt,
                                               @PathVariable("jobId") Long jobId) {

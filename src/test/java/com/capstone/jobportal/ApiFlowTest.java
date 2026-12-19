@@ -48,6 +48,17 @@ class ApiFlowTest {
                 employer, "{\"status\":\"SHORTLISTED\"}");
         assertThat(updated.statusCode()).isEqualTo(200);
         assertThat(updated.body()).contains("SHORTLISTED");
+
+        HttpResponse<String> stats = send("GET", "/api/employer/stats", employer, null);
+        assertThat(stats.statusCode()).isEqualTo(200);
+        assertThat(stats.body()).contains("\"SHORTLISTED\":1");
+        assertThat(send("GET", "/api/employer/stats", candidate, null).statusCode()).isEqualTo(403);
+
+        String statusPath = "/api/applications/" + applicationId + "/status";
+        assertThat(send("PATCH", statusPath, employer, "{\"status\":\"HIRED\"}").statusCode()).isEqualTo(200);
+        assertThat(send("PATCH", statusPath, employer, "{\"status\":\"REJECTED\"}").statusCode()).isEqualTo(409);
+        assertThat(send("DELETE", "/api/applications/" + applicationId, candidate, null).statusCode()).isEqualTo(409);
+        assertThat(send("DELETE", "/api/applications/" + applicationId, employer, null).statusCode()).isEqualTo(403);
     }
 
     private String login(String email) throws Exception {

@@ -46,6 +46,7 @@ async function refresh() {
   $('logout').hidden = !session;
   $('who').textContent = session ? session.name + ' (' + session.role.toLowerCase() + ')' : '';
   $('post').hidden = !employer;
+  $('stats').hidden = !employer;
   $('search').hidden = employer;
   $('mine').hidden = !candidate;
   $('listTitle').textContent = employer ? 'My job posts' : 'Open jobs';
@@ -67,6 +68,15 @@ async function refresh() {
     jobs = page.items;
     total = page.totalItems ?? jobs.length;
   }
+  if (employer) {
+    const s = await api('/employer/stats');
+    const items = [['Open jobs', s.openJobs], ['Applicants', s.applicants], ['Shortlisted', s.byStatus.SHORTLISTED], ['Hired', s.byStatus.HIRED]];
+    $('statGrid').replaceChildren(...items.map(([label, n]) => {
+      const box = el('div', '', 'stat');
+      box.append(el('strong', String(n)), el('span', label));
+      return box;
+    }));
+  }
   $('count').textContent = total + (total === 1 ? ' job' : ' jobs');
   const none = employer ? 'You have not posted a job yet. Use the form to publish one.' : 'No jobs match. Try another title or city.';
   $('jobs').replaceChildren(...(jobs.length ? jobs.map(jobCard) : [el('p', none, 'empty')]));
@@ -87,7 +97,17 @@ function applicationRow(a) {
   const row = el('div', '', 'application');
   const what = el('div');
   what.append(el('strong', a.jobTitle), el('small', a.company));
-  row.append(what, statusPill(a.status));
+  const side = el('div', '', 'row tight');
+  side.append(statusPill(a.status));
+  if (a.status === 'APPLIED') {
+    side.append(button('Withdraw', async () => {
+      if (!confirm('Withdraw your application for ' + a.jobTitle + '?')) return;
+      await api('/applications/' + a.id, 'DELETE');
+      await refresh();
+      $('msg').textContent = 'Application withdrawn.';
+    }, 'soft'));
+  }
+  row.append(what, side);
   return row;
 }
 
@@ -126,9 +146,37 @@ function jobCard(job) {
     if (job.status === 'OPEN') {
       row.append(button('Close job', async () => { await api('/jobs/' + job.id, 'DELETE'); await refresh(); }, 'soft'));
     }
+    if (job.status === 'OPEN') {
+      row.append(button('Edit', () => { editForm(job, body); }, 'soft'));
+    }
     body.append(row, list);
   }
   return card;
+}
+
+function editForm(job, body) {
+  if (body.querySelector('.edit')) return;
+  const form = el('form', '', 'edit');
+  const field = (name, value, type = 'input') => {
+    const f = el(type); f.name = name; f.value = value ?? ''; f.required = name !== 'salary'; f.setAttribute('aria-label', name);
+    return f;
+  };
+  const salary = field('salary', job.salary); salary.type = 'number'; salary.min = 0;
+  form.append(field('title', job.title), field('location', job.location), salary,
+    field('description', job.description, 'textarea'), el('button', 'Save changes'));
+  const cancel = button('Cancel', async () => form.remove(), 'soft');
+  form.append(cancel);
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    run(async () => {
+      const d = Object.fromEntries(new FormData(form));
+      d.salary = d.salary === '' ? null : Number(d.salary);
+      await api('/jobs/' + job.id, 'PUT', d);
+      await refresh();
+      $('msg').textContent = 'Job updated.';
+    });
+  };
+  body.append(form);
 }
 
 async function showApplicants(jobId, list) {
